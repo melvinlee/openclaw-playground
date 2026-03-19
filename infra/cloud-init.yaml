@@ -1,0 +1,14 @@
+#cloud-config
+package_update: true
+package_upgrade: true
+packages:
+  - git
+  - curl
+runcmd:
+  # Install Node.js 22 (Required for OpenClaw)
+  - curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+  - sudo apt install -y nodejs
+  # Install OpenClaw globally
+  - npm install -g openclaw@latest
+  # (Optional) Run non-interactive onboarding or setup a daemon
+  - openclaw onboard --install-daemon

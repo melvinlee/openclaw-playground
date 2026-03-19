@@ -8,6 +8,14 @@ locals {
   }
 }
 
+# ─── Latest Ubuntu 22.04 LTS Image ───────────────────────────────────────────
+data "azurerm_platform_image" "ubuntu" {
+  location  = local.location
+  publisher = "Canonical"
+  offer     = "0001-com-ubuntu-server-jammy"
+  sku       = "22_04-lts-gen2"
+}
+
 # ─── Resource Group ───────────────────────────────────────────────────────────
 resource "azurerm_resource_group" "main" {
   name     = "rg-${local.prefix}"
@@ -123,13 +131,16 @@ resource "azurerm_linux_virtual_machine" "main" {
   }
 
   source_image_reference {
-    publisher = "Canonical"
-    offer     = "0001-com-ubuntu-server-jammy"
-    sku       = "22_04-lts-gen2"
-    version   = "latest"
+    publisher = data.azurerm_platform_image.ubuntu.publisher
+    offer     = data.azurerm_platform_image.ubuntu.offer
+    sku       = data.azurerm_platform_image.ubuntu.sku
+    version   = data.azurerm_platform_image.ubuntu.version
   }
 
   disable_password_authentication = true
+  custom_data                     = base64encode(file("${path.module}/cloud-init.yaml"))
+
+  boot_diagnostics {}
 }
 
 # ─── Auto-shutdown Schedule (12:00 SGT = 04:00 UTC) ──────────────────────────
